@@ -83,6 +83,7 @@ int Vid_GetNumVideoPalettes(void);
 extern int Vid_GetKey(void);
 extern int Vid_GetChar(void);
 extern int Vid_GetGameKeys(void);
+extern bool Vid_GetPause(void);
 extern const char *Vid_KeyName(int key);
 
 // In text input mode, characters returned from Vid_GetChar() are "fully

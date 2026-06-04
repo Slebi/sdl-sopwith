@@ -143,6 +143,13 @@ void swdisp(void)
 	// display the status bar
 	dispstatusbar();
 
+	// Display pause message
+	if (pause_flag) {
+		swcolor(3);
+		swposcur(SCR_WDTH / 2 - 3, SCR_HGHT / 2);
+		swputs("PAUSED");
+	}
+
 	// heads up splats
 	if (conf_hudsplats) {
 		swdispsplats();

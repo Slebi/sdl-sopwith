@@ -60,6 +60,7 @@ extern int dispcnt;
 extern int endstat;
 extern int maxcrash;
 extern bool restart_flag;
+extern bool pause_flag;
 
 extern int latest_player_commands[MAX_PLYR][MAX_NET_LAG];
 extern int latest_player_time[MAX_PLYR];

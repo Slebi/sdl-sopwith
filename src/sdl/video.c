@@ -118,6 +118,7 @@ static const struct touch_button *pressed_buttons[16];
 bool vid_fullscreen = false;
 static bool touch_area_enabled = false;
 static int ctrlbreak = 0;
+static bool pause_pending = false;
 static bool initted = false;
 static SDL_Window *window = NULL;
 static uint32_t pixel_format;
@@ -710,6 +711,9 @@ static void KeyDown(SDL_KeyboardEvent *event)
 		fake.scancode = SDL_SCANCODE_UNKNOWN;
 		InputBufferPush(fake);
 		return;
+	} else if (event->keysym.sym == SDLK_ESCAPE && !isNetworkGame()) {
+		pause_pending = true;
+		return;
 	} else if (!SDL_IsTextInputActive() || IsSpecialKey(&event->keysym)) {
 		InputBufferPush(event->keysym);
 	}
@@ -948,6 +952,16 @@ bool Vid_GetCtrlBreak(void)
 {
 	GetEvents();
 	return ctrlbreak;
+}
+
+bool Vid_GetPause(void)
+{
+	GetEvents();
+	if (pause_pending) {
+		pause_pending = false;
+		return true;
+	}
+	return false;
 }
 
 const char *Vid_KeyName(int key)

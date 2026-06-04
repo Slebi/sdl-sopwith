@@ -75,6 +75,7 @@ int dispcnt;       /* Displays to delay keyboard */
 int endstat;       /* End of game status for curr. move */
 int maxcrash;      /* Maximum number of crashes */
 bool restart_flag; /* Return to main menu */
+bool pause_flag;     /* Pause game flag */
 
 /* Sine table of pi/8 increments, multiplied by 256 */
 const int sintab[ANGLES] = {0, 98,  181,  237,  256,  237,  181,  98,
@@ -174,6 +175,7 @@ int swmain(int argc, char *argv[])
 
 restart:
 	restart_flag = false;
+	pause_flag = false;
 
 	// sdh 28/10/2001: playmode is called from here now
 	// makes for a more coherent progression through the setup process
@@ -193,13 +195,19 @@ restart:
 			goto restart;
 		}
 
+		/* Check for pause toggle */
+		if (Vid_GetPause()) {
+			pause_flag = !pause_flag;
+		}
+
 		/* generate a new move command periodically
 		 * and send to other players if necessary */
 		nowtime = Timer_GetMS();
 
 		// TODO: Replace the sync code with a PID loop like what
 		// Chocolate Doom uses.
-		if (nowtime > nexttic &&
+		if (!pause_flag && playmode != PLAYMODE_ASYNCH &&
+		    nowtime > nexttic &&
 		    latest_player_time[player] - countmove < MAX_NET_LAG) {
 
 			NewMove();
@@ -223,12 +231,14 @@ restart:
 
 		/* if we have all the tic commands we need, we can move */
 		if (CanMove()) {
-			CalculateLag();
-			// DumpCmds();
-			swmove();
+			if (!pause_flag) {
+				//CalculateLag();
+				// DumpCmds();
+				swmove();
+				swcollsn();
+				swsound();
+			}
 			swdisp();
-			swcollsn();
-			swsound();
 		}
 
 		// sdh 15/11/2001: dont thrash the
